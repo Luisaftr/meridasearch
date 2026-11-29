@@ -63,6 +63,23 @@ class HashTable:
     def contains(self, key):
         return self.get(key) is not None
 
+    def remove(self, key):
+        """Delete a key. Returns True if it was there (used by the LRU cache)."""
+        i = self._index(key)
+        node = self._buckets[i]
+        previous = None
+        while node is not None:
+            if node.key == key:
+                if previous is None:
+                    self._buckets[i] = node.next
+                else:
+                    previous.next = node.next
+                self._size -= 1
+                return True
+            previous = node
+            node = node.next
+        return False
+
     def add_to_group(self, key, item):
         """Store several items under one key (many neighborhoods, one code)."""
         group = self.get(key)
